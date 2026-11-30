@@ -144,7 +144,7 @@ internal static class RecordMapper
             RecordType = assetTagType?.Segments.LastOrDefault()?.Replace("Asset", string.Empty),
             Language = languageName,
             CopyrightHolders = copyrightTitles,
-            HeldBy = retentionFormalBodyName,
+            HeldBy = isRedacted == true && SensitivityReviewMapper.HasRetainedOriginal(asset) ? "We have got it" : retentionFormalBodyName,
             CreatedBy = creationFormalBodyName,
             TransferredBy = transferFormalBodyName,
             DateLastModified = assetModifiedAt,

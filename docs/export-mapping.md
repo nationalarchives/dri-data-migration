@@ -42,7 +42,7 @@ JSON schema: [file](export-json-schema.json)
 | RecordType | Last URI segment of ex:assetHasAssetTagType |
 | Language | ex:assetHasLanguage/ex:languageName |
 | CopyrightHolders | ex:assetHasCopyright/ex:copyrightTitle |
-| HeldBy | ex:assetHasRetention/ex:retentionHasFormalBody/ex:formalBodyName |
+| HeldBy | ex:assetHasRetention/ex:retentionHasFormalBody/ex:formalBodyName; `We have got it` for redacted variations when an original, unredacted variation's current sensitivity review has a retention restriction |
 | CreatedBy | ex:assetHasCreation/ex:creationHasFormalBody/ex:formalBodyName |
 | TransferredBy | ex:assetHasTransfer/ex:transferHasFormalBody/ex:formalBodyName |
 | DateLastModified  | ex:assetModifiedAt or when redacted and value exists ex:assetHasVariation/ex:variationModifiedAt |
