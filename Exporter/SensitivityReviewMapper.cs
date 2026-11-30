@@ -99,27 +99,4 @@ internal static class SensitivityReviewMapper
 
         return null;
     }
-
-    internal static bool HasRetainedOriginal(IGraph asset)
-    {
-        var originals = asset.GetUriNodes(Vocabulary.AssetHasVariation)
-            .Where(variation => asset.GetSingleLiteral(variation, Vocabulary.RedactedVariationSequence) is null &&
-                asset.GetSingleLiteral(variation, Vocabulary.PresentationVariationSequence) is null);
-
-        foreach (var original in originals)
-        {
-            var review = FindCurrentSensitivityReview(asset, [original]);
-            if (review is not null)
-            {
-                var restriction = asset.GetSingleUriNode(review, Vocabulary.SensitivityReviewHasSensitivityReviewRestriction);
-                if (restriction is not null &&
-                    asset.GetSingleUriNode(restriction, Vocabulary.SensitivityReviewRestrictionHasRetentionRestriction) is not null)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
 }

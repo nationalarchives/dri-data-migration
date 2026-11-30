@@ -93,10 +93,11 @@ construct {
     ?broaderRetention ex:importLocation ?sbImportLocation.
     ?srsb ex:sensitivityReviewSensitiveName ?sbSensitivityReviewSensitiveName.
     ?relatedSubset ex:subsetHasPerson ?person.
-    ?variation ex:variationDriId ?variationDriId;
+    ?variation        ex:variationDriId ?variationDriId;
         ex:variationName ?variationName;
         ex:variationAlternativeName ?variationAlternativeName;
         ex:variationDriManifestationId ?variationDriManifestationId;
+        ex:variationDriXml ?variationDriXml;
         ex:redactedVariationSequence ?redactedVariationSequence;
         ex:presentationVariationSequence ?presentationVariationSequence;
         ex:variationSequence ?variationSequence;
@@ -555,6 +556,7 @@ construct {
         optional { ?variation ex:variationName ?variationName }
         optional { ?variation ex:variationAlternativeName ?variationAlternativeName }
         optional { ?variation ex:variationDriManifestationId ?variationDriManifestationId }
+        optional { ?variation ex:variationDriXml ?variationDriXml }
         optional { ?variation ex:variationNote ?variationNote }
         optional { ?variation ex:variationRelativeLocation ?variationRelativeLocation }
         optional { ?variation ex:variationPhysicalConditionDescription ?variationPhysicalConditionDescription }
