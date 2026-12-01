@@ -1,5 +1,7 @@
 ﻿using Api;
 using Rdf;
+using System.Text;
+using System.Xml.Linq;
 using VDS.RDF;
 using VDS.RDF.Nodes;
 
@@ -144,7 +146,7 @@ internal static class RecordMapper
             RecordType = assetTagType?.Segments.LastOrDefault()?.Replace("Asset", string.Empty),
             Language = languageName,
             CopyrightHolders = copyrightTitles,
-            HeldBy = retentionFormalBodyName,
+            HeldBy = isRedacted == true && HasRetainedOriginal(asset) ? GetFileHeldBy(asset, variation) : retentionFormalBodyName,
             CreatedBy = creationFormalBodyName,
             TransferredBy = transferFormalBodyName,
             DateLastModified = assetModifiedAt,
@@ -210,6 +212,30 @@ internal static class RecordMapper
             DigitalFiles = files.Count == 0 ? null : files,
             Relationships = relationships
         };
+    }
+
+    private static bool HasRetainedOriginal(IGraph graph) =>
+        graph.GetUriNodes(Vocabulary.AssetHasVariation)
+            .Where(v => graph.GetSingleLiteral(v, Vocabulary.RedactedVariationSequence) is null &&
+                        graph.GetSingleLiteral(v, Vocabulary.PresentationVariationSequence) is null)
+            .Any(v =>
+            {
+                var review = SensitivityReviewMapper.FindCurrentSensitivityReview(graph, [v]);
+                var restriction = review is null ? null : graph.GetSingleUriNode(review, Vocabulary.SensitivityReviewHasSensitivityReviewRestriction);
+                return restriction is not null && graph.GetSingleUriNode(restriction, Vocabulary.SensitivityReviewRestrictionHasRetentionRestriction) is not null;
+            });
+
+    private static string? GetFileHeldBy(IGraph graph, IUriNode variation)
+    {
+        var xml = graph.GetSingleText(variation, Vocabulary.VariationDriXml);
+        if (xml is null)
+        {
+            return null;
+        }
+        var document = XDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(xml)));
+        var value = document.Descendants(XName.Get("heldBy", "http://nationalarchives.gov.uk/metadata/tna#"))
+            .Select(element => element.Value).SingleOrDefault();
+        return string.IsNullOrWhiteSpace(value) ? null : value;
     }
 
     private static string? GetRecordId(IGraph graph, List<IUriNode> variations) =>

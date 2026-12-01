@@ -42,7 +42,7 @@ JSON schema: [file](export-json-schema.json)
 | RecordType | Last URI segment of ex:assetHasAssetTagType |
 | Language | ex:assetHasLanguage/ex:languageName |
 | CopyrightHolders | ex:assetHasCopyright/ex:copyrightTitle |
-| HeldBy | ex:assetHasRetention/ex:retentionHasFormalBody/ex:formalBodyName |
+| HeldBy | For a redaction of an original with a current retention restriction, `tna:heldBy` from the variation's ex:variationDriXml; otherwise ex:assetHasRetention/ex:retentionHasFormalBody/ex:formalBodyName |
 | CreatedBy | ex:assetHasCreation/ex:creationHasFormalBody/ex:formalBodyName |
 | TransferredBy | ex:assetHasTransfer/ex:transferHasFormalBody/ex:formalBodyName |
 | DateLastModified  | ex:assetModifiedAt or when redacted and value exists ex:assetHasVariation/ex:variationModifiedAt |
