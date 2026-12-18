@@ -933,6 +933,12 @@ this:schema a owl:Ontology;
 	rdfs:isDefinedBy this:schema;
 	rdfs:label "Asset has variation".
 
+:assetHasExcludedVariation a owl:ObjectProperty;
+	rdfs:domain :Asset;
+	rdfs:range :Variation;
+	rdfs:isDefinedBy this:schema;
+	rdfs:label "Asset has variation excluded from export".
+
 :variationHasAsset a owl:ObjectProperty, owl:FunctionalProperty;
 	owl:inverseOf :assetHasVariation;
 	rdfs:seeAlso rico:isOrWasInstantiationOf;

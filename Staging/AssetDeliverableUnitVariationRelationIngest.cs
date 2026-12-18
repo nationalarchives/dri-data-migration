@@ -15,12 +15,71 @@ internal class AssetDeliverableUnitVariationRelationIngest(ILogger logger, ICach
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
+    /* 
+     * Following 3 assets are known to have redactions duplicated in the LEV 2 data. We use this list to compare and select only 
+     * one (preferred one is where filname starts with catalogue reference for consistency with others). This is bit of a hack based 
+     * on knowing the data, but feels simplest for the purpose
+     */
+    private static readonly Dictionary<string, string> AssetIDsWithKnownRedactionDuplicatesOfLev2 = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["74c11dbc-c294-46bd-97ea-d40aa0f22958"] = "17c09cf2-bbf4-4667-a815-a3470dcf6107",
+        ["d2d0113d-fb08-490f-ae8d-e0c15ef53907"] = "6c9377f2-5210-4c0b-a06e-cc057dee987c",
+        ["7012248f-3b69-472e-8d57-35ab601f9806"] = "2ec6240e-ef32-41be-823a-03f16d150e23"
+    };
+
     internal async Task AddVariationRelationsAsync(IGraph graph, IGraph rdf, IUriNode id,
-        XmlDocument doc, string filesJson, CancellationToken cancellationToken)
+        XmlDocument doc, string filesJson, string reference, CancellationToken cancellationToken)
     {
         var files = JsonSerializer.Deserialize<List<RelationVariation>>(filesJson, jsonSerializerOptions);
         await BuildAsync(graph, rdf, id, doc, files, IngestVocabulary.HasRedactedFile, Vocabulary.RedactedVariationSequence, cancellationToken);
         await BuildAsync(graph, rdf, id, doc, files, IngestVocabulary.HasPresentationManifestationFile, Vocabulary.PresentationVariationSequence, cancellationToken);
+        if ((reference.StartsWith("LEV/2/", StringComparison.OrdinalIgnoreCase) ||
+             reference.StartsWith("LEV 2/", StringComparison.OrdinalIgnoreCase)) &&
+            !rdf.GetTriplesWithPredicate(IngestVocabulary.HasRedactedFile).Any() &&
+            !rdf.GetTriplesWithPredicate(IngestVocabulary.HasPresentationManifestationFile).Any())
+        {
+            await AddLevRedactionsAsync(graph, id, files, cancellationToken);
+        }
+    }
+
+    /*
+     * For LEV 2 assets, the redacted variations are not explicitly listed in the XML, so we have to figure them out.
+     * From examining the data, we concluded that all redactions have files under a path `RED 1`. As a result, we are 
+     * using that path ref to identify redactions. We then add them to the graph with the correct sequence.
+     */
+    private async Task AddLevRedactionsAsync(IGraph graph, IUriNode asset, List<RelationVariation>? files,
+        CancellationToken cancellationToken)
+    {
+        if (files is null)
+        {
+            throw new InvalidOperationException("LEV 2 asset file list is missing.");
+        }
+
+        // split the path into segments and check that one of the folders is "RED 1"
+        var candidates = files.Where(f => f.Location.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries)
+                .Any(part => part.Equals("RED 1", StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(f => f.Id, StringComparer.OrdinalIgnoreCase).ToList();
+
+        var sequence = 0;
+        foreach (var file in candidates)
+        {
+            var variation = await cacheClient.CacheFetch(CacheEntityKind.Variation, file.Id, cancellationToken)
+                ?? throw new InvalidOperationException($"LEV 2 variation {file.Id} could not be resolved.");
+            if (AssetIDsWithKnownRedactionDuplicatesOfLev2.TryGetValue(file.Id, out var preferredId))
+            {
+                if (!candidates.Any(f => f.Id.Equals(preferredId, StringComparison.OrdinalIgnoreCase) &&
+                    f.Name.StartsWith("LEV", StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException($"Preferred LEV 2 variation {preferredId} for duplicate {file.Id} is missing.");
+                }
+                graph.Assert(asset, Vocabulary.AssetHasExcludedVariation, variation);
+            }
+            else
+            {
+                graph.Assert(asset, Vocabulary.AssetHasVariation, variation);
+                GraphAssert.Integer(graph, variation, ++sequence, Vocabulary.RedactedVariationSequence);
+            }
+        }
     }
 
     private async Task BuildAsync(IGraph graph, IGraph rdf, IUriNode id, XmlDocument doc, List<RelationVariation>? files,

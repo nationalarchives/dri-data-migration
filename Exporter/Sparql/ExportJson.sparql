@@ -552,6 +552,7 @@ construct {
     }
     optional {
         ?asset ex:assetHasVariation ?variation.
+        filter not exists { ?asset ex:assetHasExcludedVariation ?variation }
         ?variation ex:variationDriId ?variationDriId.
         optional { ?variation ex:variationName ?variationName }
         optional { ?variation ex:variationAlternativeName ?variationAlternativeName }

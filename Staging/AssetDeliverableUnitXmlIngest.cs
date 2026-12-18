@@ -19,7 +19,7 @@ internal class AssetDeliverableUnitXmlIngest(ILogger logger, ICacheClient cacheC
 
 
     public async Task ExtractXmlData(IGraph graph, IGraph existing,
-        IUriNode id, string xml, string filesJson,
+        IUriNode id, string xml, string filesJson, string reference,
         CancellationToken cancellationToken)
     {
         var doc = new XmlDocument();
@@ -91,7 +91,7 @@ internal class AssetDeliverableUnitXmlIngest(ILogger logger, ICacheClient cacheC
 
         AddNames(graph, doc, id);
         await assetDeliverableUnitRelation.AddAssetRelationAsync(graph, rdf, id, cacheClient, cancellationToken);
-        await variationRelationIngest.AddVariationRelationsAsync(graph, rdf, id, doc, filesJson, cancellationToken);
+        await variationRelationIngest.AddVariationRelationsAsync(graph, rdf, id, doc, filesJson, reference, cancellationToken);
         AddFilmDuration(graph, rdf, id);
         AddWebArchive(graph, rdf, id);
         AddCourtCases(graph, rdf, id, existing);

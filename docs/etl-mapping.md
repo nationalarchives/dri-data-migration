@@ -147,6 +147,7 @@ Target: [graph](https://github.com/nationalarchives/dri-data-migration/blob/main
 | dcterms:title | ex:assetName or ex:assetAlternativeName |
 | tna:hasRedactedFile | ex:assetHasVariation and ex:redactedVariationSequence |
 | tna:hasPresentationManifestationFile | ex:assetHasVariation and ex:presentationVariationSequence |
+| LEV 2 files in `RED 1`, when no explicit redaction or presentation relationship exists | ex:assetHasVariation and ex:redactedVariationSequence, ordered by file ID. The confirmed duplicates for `LEV 2/CB4V/Z`, `LEV 2/CCLF/Z` and `LEV 2/CFQW/Z` are marked ex:assetHasExcludedVariation and omitted from JSON and XML exports; the `LEV`-named variation is retained. Source XML is unchanged. |
 | tna:durationMins | ex:filmDuration |
 | tna:webArchiveUrl | ex:assetHasUkGovernmentWebArchive |
 | {Sequence} of the case | ex:courtAssetHasCourtCase/ex:courtCaseSequence |

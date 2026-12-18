@@ -16,6 +16,7 @@ construct {
     optional { ?asset ex:wo409SubsetDriXml ?wo409SubsetDriXml }
     optional {
         ?asset ex:assetHasVariation ?variation.
+        filter not exists { ?asset ex:assetHasExcludedVariation ?variation }
         optional { ?variation ex:redactedVariationSequence ?redactedVariationSequence }
         optional { ?variation ex:variationSequence ?variationSequence }
         optional { ?variation ex:variationDriId ?variationDriId }

@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Staging\Staging.csproj" />
+    <ProjectReference Include="..\..\Exporter\Exporter.csproj" />
   </ItemGroup>
 
 </Project>

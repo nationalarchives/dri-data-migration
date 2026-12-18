@@ -69,6 +69,7 @@ construct {
         ex:courtAssetHasCourtCase ?courtCase;
         ex:inquiryAssetHasInquiryAppearance ?inquiryAppearance;
         ex:assetHasVariation ?redactedVariation, ?presentationVariation;
+        ex:assetHasExcludedVariation ?excludedVariation;
         ex:assetHasPerson ?person.
     ?retention ex:retentionHasFormalBody ?retentionHasFormalBody.
     ?originDateStart ex:dateVerbatim ?startDateVerbatim;
@@ -326,6 +327,7 @@ construct {
         ?asset ex:assetHasVariation ?presentationVariation.
         ?presentationVariation ex:presentationVariationSequence ?presentationVariationSequence.
     }
+    optional { ?asset ex:assetHasExcludedVariation ?excludedVariation }
     optional {
         ?asset ex:assetHasPerson ?person.
         optional { ?person ex:personFamilyName ?personFamilyName }

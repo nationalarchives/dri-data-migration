@@ -65,6 +65,8 @@ Restart from `Sensitivity review` stage at record 100:
 .\Migration.exe migrate --reference "XYZ 123" --restart-from-stage SensitivityReview --restart-from-offset 100
 ```
 
+To apply the LEV 2 redaction fallback to an existing staging dataset, run migration for `LEV 2` starting no later than `AssetDeliverableUnit`, then run export again. The SQLite source must be available; the migration does not modify its XML. Existing exported files are not cleaned up automatically.
+
 Debug with `Migration/Properties/launchSettings.json`
 ```json
 {

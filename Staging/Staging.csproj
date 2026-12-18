@@ -35,5 +35,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Rdf\Rdf.csproj" />
+    <InternalsVisibleTo Include="Staging.Tests" />
   </ItemGroup>
 </Project>
